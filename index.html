@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bilal Valentine</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#ff8ad6;
+  font-family:Courier New, monospace;
+  overflow:hidden;
+  height:100vh;
+}
+
+#loading{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:black;
+  font-size:20px;
+}
+
+#game{
+  display:none;
+  width:100%;
+  height:100%;
+  position:relative;
+}
+
+h1{
+  text-align:center;
+  font-size:20px;
+  margin-top:20px;
+}
+
+#content{
+  position:absolute;
+  top:22%;
+  left:50%;
+  transform:translateX(-50%);
+  border:3px solid #ff4fc3;
+  padding:20px;
+  width:75%;
+  min-height:110px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  transition:all .3s ease;
+}
+
+.pet-area{
+  position:absolute;
+  left:8%;
+  bottom:20%;
+}
+
+.pet{
+  font-size:65px;
+  position:absolute;
+  left:0;
+  transition:transform .1s;
+}
+
+.pet-name{
+  font-size:12px;
+  margin-left:5px;
+}
+
+#lucy{ top:0; }
+#cloo{ top:90px; }
+
+#airplane{
+  position:absolute;
+  right:10%;
+  bottom:28%;
+  font-size:75px;
+  transition:transform .2s;
+}
+
+.shake{
+  animation:shake .3s;
+}
+
+@keyframes shake{
+  0%{transform:translate(0,0);}
+  25%{transform:translate(4px,-4px);}
+  50%{transform:translate(-4px,4px);}
+  75%{transform:translate(4px,4px);}
+  100%{transform:translate(0,0);}
+}
+
+.fly{
+  animation:fly .8s ease forwards;
+}
+
+@keyframes fly{
+  from{transform:translateX(0);}
+  to{transform:translateX(20px);}
+}
+
+.heart{
+  position:fixed;
+  pointer-events:none;
+  animation:floatUp 4s linear infinite;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);opacity:0;}
+}
+
+.burst{
+  position:absolute;
+  animation:burst 1s forwards;
+}
+
+@keyframes burst{
+  from{opacity:1; transform:translateY(0);}
+  to{opacity:0; transform:translateY(-40px);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Loading Puppy Eyes for Bilal...</div>
+
+<div id="game">
+  <h1>BILAL: LONG DISTANCE MODE</h1>
+
+  <div id="content">
+    Drag Lucy to the airplane ✈️
+  </div>
+
+  <div class="pet-area">
+    <div class="pet" id="lucy">🐱</div>
+    <div class="pet-name" style="position:absolute;top:70px;">Lucy</div>
+
+    <div class="pet" id="cloo">🐶</div>
+    <div class="pet-name" style="position:absolute;top:160px;">Cloo</div>
+  </div>
+
+  <div id="airplane">✈️</div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const phrases = [
+    "you're so far but always on my mind",
+    "congrats you're the biggest dumdum",
+    "oop, where's your waist????",
+    "Kaaaaazeb",
+    "Happy valentine's habibi",
+    "I love you"
+  ];
+
+  let stage = 0;
+  let expectedPet = "lucy";
+  let activePet = null;
+
+  const loading = document.getElementById("loading");
+  const game = document.getElementById("game");
+  const content = document.getElementById("content");
+  const lucy = document.getElementById("lucy");
+  const cloo = document.getElementById("cloo");
+  const airplane = document.getElementById("airplane");
+
+  setTimeout(()=>{
+    loading.style.display="none";
+    game.style.display="block";
+  },1200);
+
+  /* Floating background hearts */
+  setInterval(()=>{
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="💖";
+    heart.style.left=Math.random()*100+"vw";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),4000);
+  },900);
+
+  function makeDraggable(pet,name){
+
+    pet.addEventListener("touchstart",(e)=>{
+      activePet = pet;
+    });
+
+    pet.addEventListener("touchmove",(e)=>{
+      e.preventDefault();
+      const touch = e.touches[0];
+      pet.style.left = touch.clientX - 30 + "px";
+      pet.style.top = touch.clientY - 30 + "px";
+    });
+
+    pet.addEventListener("touchend",(e)=>{
+      const rect = airplane.getBoundingClientRect();
+      const petRect = pet.getBoundingClientRect();
+
+      if(
+        petRect.right > rect.left &&
+        petRect.left < rect.right &&
+        petRect.bottom > rect.top &&
+        petRect.top < rect.bottom &&
+        name === expectedPet
+      ){
+        triggerAirplane();
+        nextStage();
+      }
+
+      resetPets();
+    });
+  }
+
+  function resetPets(){
+    lucy.style.left="0px";
+    lucy.style.top="0px";
+    cloo.style.left="0px";
+    cloo.style.top="90px";
+  }
+
+  makeDraggable(lucy,"lucy");
+  makeDraggable(cloo,"cloo");
+
+  function triggerAirplane(){
+    airplane.classList.add("shake");
+
+    for(let i=0;i<6;i++){
+      const heart=document.createElement("div");
+      heart.className="burst";
+      heart.innerHTML="💖";
+      heart.style.left = airplane.offsetLeft + "px";
+      heart.style.top = airplane.offsetTop + "px";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(),1000);
+    }
+
+    setTimeout(()=>{
+      airplane.classList.remove("shake");
+      airplane.classList.add("fly");
+      setTimeout(()=>airplane.classList.remove("fly"),800);
+    },300);
+  }
+
+  function nextStage(){
+    stage++;
+    if(stage < phrases.length){
+      content.innerHTML = phrases[stage];
+      expectedPet = expectedPet === "lucy" ? "cloo" : "lucy";
+    }
+  }
+
+});
+</script>
+
+</body>
+</html>
